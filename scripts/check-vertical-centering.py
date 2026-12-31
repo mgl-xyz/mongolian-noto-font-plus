@@ -14,6 +14,7 @@ from pathlib import Path
 import sys
 
 from PIL import Image
+from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
 
@@ -125,6 +126,16 @@ def main() -> int:
 
     if not args.font.is_file():
         parser.error(f"font not found: {args.font}")
+    built_font = TTFont(str(args.font))
+    metrics = {
+        "hhea": (built_font["hhea"].ascent, built_font["hhea"].descent),
+        "OS/2 typo": (built_font["OS/2"].sTypoAscender, built_font["OS/2"].sTypoDescender),
+    }
+    for table, values in metrics.items():
+        print(f"{table} metrics: {values}")
+        if values != (1207, -543):
+            print(f"FAIL: {table} metrics do not match the vertical-centering fix", file=sys.stderr)
+            return 1
     font_data = b64encode(args.font.read_bytes()).decode("ascii")
 
     success = True
