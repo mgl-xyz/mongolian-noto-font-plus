@@ -29,7 +29,7 @@ jobs:
           python-version: '3.x'
       - name: Install browser test dependencies
         run: |
-          python -m pip install --disable-pip-version-check pillow playwright
+          python -m pip install --disable-pip-version-check fonttools pillow playwright
           python -m playwright install --with-deps chromium firefox
       - name: Check mixed-script vertical centering
         run: |
