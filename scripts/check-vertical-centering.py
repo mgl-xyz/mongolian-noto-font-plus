@@ -67,7 +67,7 @@ document.fonts.ready.then(() => document.documentElement.dataset.ready = "yes");
         page = browser.new_page(viewport={"width": 400, "height": 1700}, device_scale_factor=2)
         page.set_content(html, wait_until="load")
         page.wait_for_function('document.documentElement.dataset.ready === "yes"')
-        if not page.evaluate('document.fonts.check('32px "Noto Sans Mongolian QA"', "ᠮᠣᠩᠭᠣᠯ")'):
+        if not page.evaluate("""document.fonts.check('32px "Noto Sans Mongolian QA"', 'ᠮᠣᠩᠭᠣᠯ')"""):
             raise RuntimeError("Noto Sans Mongolian QA font did not load")
         image = Image.open(BytesIO(page.screenshot(full_page=True))).convert("RGB")
     finally:
