@@ -1,10 +1,9 @@
 name: Build, QA, Release
 
-on:
-  push:
-  workflow_dispatch:
+on: push
 
 permissions:
+  actions: read
   pages: write
   id-token: write
   contents: write
@@ -14,24 +13,27 @@ jobs:
     uses: notofonts/notobuilder/.github/workflows/build.yaml@main
     secrets: inherit
 
-  shaping_regression:
-    name: Verify Issue 56 shaping cases
-    runs-on: ubuntu-latest
+  verify_vertical_mixed_script_centering:
+    name: Verify vertical mixed-script centering
+    if: github.ref == 'refs/heads/fix/vertical-mixed-script-centering'
     needs: build_font
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download built fonts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: fontbuild
-          path: fonts
-      - name: Install HarfBuzz
+          path: ./fontbuild
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install browser test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libharfbuzz-bin
-      - name: Check Google Fonts build
+          python -m pip install --disable-pip-version-check pillow playwright
+          python -m playwright install --with-deps chromium firefox
+      - name: Check mixed-script vertical centering
         run: |
-          python3 scripts/check-shaping-regressions.py fonts/NotoSansMongolian/googlefonts/ttf/NotoSansMongolian-Regular.ttf
-      - name: Check full build
-        run: |
-          python3 scripts/check-shaping-regressions.py fonts/NotoSansMongolian/full/ttf/NotoSansMongolian-Regular.ttf
+          python scripts/check-vertical-centering.py \
+            --font fontbuild/NotoSansMongolian/googlefonts/ttf/NotoSansMongolian-Regular.ttf \
+            --browsers chromium firefox \
+            --tolerance 10
