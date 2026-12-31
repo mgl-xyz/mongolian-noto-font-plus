@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noto Sans Mongolian — vertical mixed-script centering</title>
+<style>
+@font-face {
+  font-family: "Noto Sans Mongolian QA";
+  src: url("../../fonts/NotoSansMongolian/googlefonts/ttf/NotoSansMongolian-Regular.ttf") format("truetype");
+  /* Include U+0020 deliberately: the upstream report uses the space glyph
+     from this face when calculating the mixed-script vertical line metrics. */
+  unicode-range: U+0020, U+1800-18AF;
+}
+body {
+  font: 16px/1.5 sans-serif;
+  margin: 2rem;
+}
+textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 8rem;
+  height: 36rem;
+  margin-top: 1rem;
+  padding: 0.5rem;
+  writing-mode: vertical-lr;
+  font-family: "Noto Sans Mongolian QA", serif;
+  font-size: 32px;
+  line-height: 1.8;
+  white-space: pre;
+  resize: none;
+}
+</style>
+</head>
+<body>
+<h1>Vertical mixed-script centering</h1>
+<p>Build the font first with <code>make build</code>, then open this page from the repository. The Mongolian word should sit visually centered in its vertical line relative to the Latin text and digits.</p>
+<p>Select only the Mongolian word to compare the visible ink margins on its left and right.</p>
+<textarea id="sample" spellcheck="false">MONGOL mongol ᠮᠣᠩᠭᠣᠯ 123</textarea>
+<script>
+const sample = document.getElementById("sample");
+const start = sample.value.indexOf("ᠮ");
+sample.focus();
+sample.setSelectionRange(start, start + 6);
+</script>
+</body>
+</html>
